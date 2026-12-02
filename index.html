@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Thí nghiệm ảo: Điện cực hydrogen chuẩn</title>
+<style>
+:root{--navy:#12304f;--orange:#c8782a;--teal:#1c9aab;--ink:#1b2b3c;--muted:#5d6f84;--bg:#d9e0ea}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#fff;overflow:hidden;font-family:Calibri,"Segoe UI",Roboto,Arial,sans-serif}
+#stage{position:absolute;left:50%;top:50%;width:1280px;height:720px;transform-origin:center;color:var(--ink);overflow:hidden;
+ background:radial-gradient(circle at 93% 90%,#ffd9ad 0,transparent 32%),radial-gradient(circle at 5% 96%,#c9f1e4 0,transparent 30%),linear-gradient(160deg,#efeafc 0%,#fff6ea 55%,#e6f6fa 100%)}
+#band{position:absolute;left:0;top:0;width:1280px;height:104px;background:linear-gradient(95deg,#12304f 0%,#3a4fa8 55%,#7a4fb5 100%)}
+#band i{position:absolute;border-radius:50%;background:rgba(255,255,255,.1)}
+sup,sub{font-size:.6em;line-height:0}
+.lab{position:absolute;left:60px;top:22px;font-size:15px;font-weight:700;letter-spacing:.06em;color:#ffc27d}
+h1{position:absolute;left:60px;top:46px;width:740px;margin:0;font:700 34px Cambria,Georgia,serif;color:#fff;white-space:nowrap}
+.card{position:absolute;top:120px;height:558px;background:rgba(255,255,255,.93);border-radius:16px;padding:14px 18px;box-shadow:0 6px 18px rgba(18,48,79,.14)}
+#exp{left:60px;width:520px}#ws{left:600px;width:620px}
+.card h2{margin:0 0 6px;font:700 19px Cambria,Georgia,serif;color:var(--navy)}
+canvas#bc{display:block;width:100%;height:auto;border-radius:12px;background:linear-gradient(#faf8ff,#eef3fb)}
+.btns{display:flex;gap:8px;margin-top:4px}
+button{font:700 15px Calibri,"Segoe UI",Arial,sans-serif;border:0;border-radius:8px;padding:8px 13px;cursor:pointer;background:var(--navy);color:#fff}
+button.alt{background:#fff;color:var(--navy);border:2px solid var(--navy)}
+button.or{background:var(--orange)}button.sm{padding:4px 10px;font-size:13px}
+button:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+.ctl{display:flex;align-items:center;gap:10px;margin-top:8px;font-weight:700;font-size:16px;color:var(--navy)}
+.ctl .n{width:150px;flex:none}.ctl .v{width:110px;text-align:right;flex:none;color:#6b45a8;font-size:18px}
+input[type=range]{flex:1;accent-color:var(--orange);height:26px}
+#bd{margin-top:10px;border-radius:12px;padding:8px 14px;font-weight:700;font-size:17px;line-height:1.3;background:#fdeed9;color:#8a4a10;border:2px solid #e9b57a;min-height:56px}
+#bd.ok{background:#dcf5e5;color:#17703c;border-color:#2e9e5b;animation:pu 1.2s ease-in-out infinite}
+@keyframes pu{50%{box-shadow:0 0 0 6px rgba(46,158,91,.25)}}
+#tm{position:absolute;right:60px;top:10px;width:400px;height:84px;display:flex;align-items:center;gap:10px}
+#clock{font:700 46px Cambria,Georgia,serif;color:var(--navy);width:140px;text-align:center;font-variant-numeric:tabular-nums;background:#fff;border-radius:12px;padding:6px 0}
+#clock.end{background:#c0392b;color:#fff;animation:fl .5s 6}
+@keyframes fl{50%{opacity:.4}}
+#tm .btns{margin:0;flex-wrap:wrap;flex:1}#tm button{padding:7px 10px;font-size:14px}
+label{display:block;font-weight:700;font-size:15px;color:var(--navy);margin:6px 0 3px;line-height:1.25}
+.area{display:block;min-height:58px;font:17px/1.4 Calibri,"Segoe UI",Arial,sans-serif;color:var(--ink);border:2px dashed #8fa3bd;background:#fff;border-radius:8px;padding:6px 10px;white-space:pre-wrap;outline:none;cursor:text}
+.area:empty::before{content:attr(data-ph);color:#9aa9bd}.area:focus{border:2px solid var(--orange)}
+#ans{display:none;margin-top:6px;background:#fff;border-left:4px solid var(--orange);padding:6px 12px;font-size:14.5px;line-height:1.4;border-radius:6px}
+#ans.on{display:block}
+.ft{position:absolute;left:60px;bottom:10px;font-size:13px;color:var(--muted)}
+#wh{display:none;position:absolute;inset:0;background:rgba(18,48,79,.88);z-index:9;align-items:center;justify-content:center;flex-direction:column;gap:12px;color:#fff}
+#wh.on{display:flex}#res{font:700 38px Cambria,Georgia,serif;min-height:52px}
+#fsb{position:absolute;right:60px;bottom:8px;padding:4px 10px;font-size:13px}
+#fs{position:fixed;inset:0;z-index:50;background:linear-gradient(135deg,#12304f 0%,#26a69a 55%,#c8782a 100%);display:flex;align-items:center;justify-content:center;flex-direction:column;gap:16px;color:#fff;text-align:center;padding:20px}
+#fs h2{margin:0;font:700 clamp(30px,5vw,56px) Cambria,Georgia,serif}
+#fs p{margin:0;font-size:clamp(16px,2vw,22px);color:#fff1dc}
+#fs button.go{font-size:clamp(18px,2.4vw,28px);padding:16px 34px;border-radius:14px;background:#ffd54a;color:#12304f;box-shadow:0 8px 24px rgba(0,0,0,.3)}
+#fs a{color:#fff;text-decoration:underline;cursor:pointer;font-size:15px}
+#ans{position:absolute!important;left:50%;top:50%;transform:translate(-50%,-50%);width:960px;max-height:620px;overflow:auto;margin:0!important;padding:30px 38px 26px!important;font-size:24px!important;line-height:1.55!important;z-index:30;border-left:10px solid #c8782a!important;border-radius:18px!important;box-shadow:0 0 0 3000px rgba(18,48,79,.62),0 20px 60px rgba(0,0,0,.4);background:#fff}
+#ans::before{content:"ĐÁP ÁN";display:block;font:700 18px Cambria,Georgia,serif;letter-spacing:.14em;color:#c8782a;margin-bottom:10px}
+#ansx{position:absolute;top:12px;right:16px;padding:6px 14px;font-size:15px}
+:root{--mobile-band:linear-gradient(95deg,#12304f 0%,#3a4fa8 55%,#7a4fb5 100%)}
+
+/* Thong so hien thi dien thoai; giu nguyen mau sac va noi dung. */
+#sa:disabled{opacity:.55;cursor:not-allowed}
+#ans{display:none!important}
+@media (max-width:1000px), (hover:none) and (pointer:coarse){
+html,body{height:auto;min-height:100%;overflow-x:hidden;overflow-y:auto;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+#stage{position:relative;left:auto;top:auto;width:100%;height:auto;min-height:100vh;transform:none!important;overflow:visible;padding:12px;display:flex;flex-direction:column;gap:12px}
+#band{width:100%;height:0;overflow:hidden;pointer-events:none}
+.lab,h1,#tm,.card,#exp,#ws,.st,#dk,#bt,#dm,#fsb,.ft{position:static;inset:auto;width:auto;height:auto;min-width:0;max-width:100%}
+.lab,h1{position:relative;z-index:1;margin:0 -12px;padding:8px 12px;background:var(--mobile-band);}
+.lab{font-size:13px;line-height:1.4;margin-bottom:-12px;padding-bottom:0}
+h1{font-size:clamp(23px,4vw,34px);white-space:normal;line-height:1.2;padding-bottom:14px}
+#tm{width:100%;flex-wrap:wrap;gap:8px}
+#clock{width:112px;font-size:36px;flex-shrink:0}
+#tm .btns{min-width:0;flex:1 1 160px}
+button,button.sm,#tm button,#fsb{min-height:44px;min-width:44px;touch-action:manipulation;white-space:normal;font-size:15px}
+.btns,.hd,#bt,#ws>div:first-child{flex-wrap:wrap;align-items:center}
+#ws>div:first-child>span{flex:1 1 150px;min-width:0}
+.card,#exp,#ws,#dm,#dk{padding:12px;height:auto;width:100%}
+canvas{max-width:100%;height:auto}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;line-height:1.4}
+.ctl .n{width:auto;flex:1 1 55%;min-width:0}
+.ctl .v{width:auto;min-width:0;flex:0 1 auto;font-size:16px}
+.ctl input[type=range]{order:2;flex:1 1 100%;width:100%;min-width:0;height:36px;margin:0}
+label{font-size:16px;line-height:1.4;margin-top:12px}
+.area{font-size:17px;overflow-wrap:anywhere;scroll-margin:24px;min-height:58px}
+#slots,#pool{gap:5px}
+.slot,.chip{min-width:0;min-height:58px;height:auto;overflow-wrap:anywhere;font-size:15px}
+.slot .chip{height:auto;min-height:54px}
+.chip small{font-size:12px}
+#msg{overflow-wrap:anywhere}
+.st{padding:12px;gap:8px;align-items:flex-start}
+.num{width:34px;height:34px;font-size:19px}
+.st p{min-width:0;flex:1;font-size:17px;line-height:1.9;overflow-wrap:anywhere}
+.cell,.cell.sb{min-width:0!important;max-width:100%;height:auto;min-height:36px;line-height:1.5;font-size:16px;white-space:pre-wrap;overflow-wrap:anywhere;overflow:visible;vertical-align:middle;padding:5px 8px}
+#eo{font-size:clamp(40px,10vw,78px);overflow-wrap:anywhere}
+#eo small{font-size:18px;overflow-wrap:anywhere}
+#un{font-size:24px;overflow-wrap:anywhere}
+#sc{overflow-wrap:anywhere}
+#fsb{align-self:flex-end}.ft{line-height:1.4}
+#wh{position:fixed;inset:0;padding:10px;overflow:auto;overscroll-behavior:contain;gap:6px}
+#wc{width:min(380px,85vw,52vh);width:min(380px,85vw,52dvh);height:auto;flex-shrink:0}
+#res{font-size:clamp(20px,5vw,38px);min-height:28px;text-align:center}
+#wh .btns{justify-content:center;flex-shrink:0}
+#fs{overflow:auto;justify-content:safe center;padding:16px}
+#fs h2{font-size:clamp(24px,5vw,42px)}
+#fs button.go{max-width:100%;padding:12px 20px}
+#fs a{display:inline-flex;align-items:center;min-height:44px}
+}
+@media(max-height:450px){#fs{gap:8px;padding:10px}#fs h2{font-size:24px}#fs p{font-size:15px}#fs button.go{padding:10px 18px}}
+</style>
+</head>
+<body>
+<div id="fs"><p>HÓA HỌC 12 · BÀI 15 · HOẠT ĐỘNG 2 · THẾ ĐIỆN CỰC CHUẨN · ĐIỆN CỰC</p><h2>Thí nghiệm ảo: điện cực hydrogen chuẩn</h2>
+<button class="go" id="fsgo" autofocus>⛶ VÀO TOÀN MÀN HÌNH</button><p>Bấm nút này hoặc nhấn phím Enter để bắt đầu</p><a id="fsno">Tiếp tục không toàn màn hình</a></div>
+<div id="stage">
+  <div id="band"><i style="left:640px;top:-60px;width:150px;height:150px"></i><i style="left:520px;top:50px;width:90px;height:90px"></i><i style="left:1100px;top:-40px;width:120px;height:120px"></i></div>
+  <div class="lab">HOẠT ĐỘNG 2 · THẾ ĐIỆN CỰC CHUẨN · ĐIỆN CỰC</div>
+  <h1>Thí nghiệm ảo: điện cực hydrogen chuẩn</h1>
+
+  <div id="tm">
+    <div id="clock" role="timer">02:00</div>
+    <div class="btns">
+      <button id="go" class="or">Bắt đầu 120 giây</button>
+      <button id="rs" class="alt">Đặt lại</button>
+      <button id="wb" class="alt" style="flex-basis:100%">Quay chọn nhóm phát biểu</button>
+    </div>
+  </div>
+
+  <section class="card" id="exp">
+    <h2>Em lắp điện cực hydrogen</h2>
+    <canvas id="bc" width="480" height="290" aria-label="Cốc acid, ống thủy tinh có lá Pt và hình phóng to ranh giới"></canvas>
+    <div class="ctl"><span class="n">Van khí H₂:</span><button id="vv" class="or sm">Mở van</button></div>
+    <div class="ctl"><span class="n">Áp suất H₂:</span><input type="range" id="sp" min="5" max="20" step="5" value="20" aria-label="Áp suất H2"><span class="v" id="vp"></span></div>
+    <div class="ctl"><span class="n">Nồng độ [H<sup>+</sup>]:</span><input type="range" id="sc" min="1" max="20" step="1" value="5" aria-label="Nồng độ H+"><span class="v" id="vc"></span></div>
+    <div id="bd"></div>
+  </section>
+
+  <section class="card" id="ws">
+    <div style="display:flex;align-items:center;gap:10px"><h2 style="margin:0">Phiếu học tập</h2>
+      <span style="font-size:12px;line-height:1.25;color:var(--muted)">Gõ E0(2H+/H2) → E⁰(2H⁺/H₂); &lt;=&gt; → ⇌.<br>Gõ xong rê chuột ra ngoài ô, chỉ số tự hiện.</span>
+      <button class="alt sm" id="ar" style="margin-left:auto">Chèn ⇌</button></div>
+    <label>Quan sát: khi mở van, đổi áp suất H₂ và nồng độ H⁺, em thấy điều gì?</label>
+    <div class="area" data-ph="Em ghi điều quan sát được…"></div>
+    <label>1. Điện cực hydrogen chuẩn gồm những thành phần nào?</label>
+    <div class="area" data-ph="Em ghi các thành phần của điện cực…"></div>
+    <label>2. Điều kiện chuẩn của điện cực này: áp suất H₂ và nồng độ H⁺ bằng bao nhiêu?</label>
+    <div class="area" data-ph="Ví dụ: P(H2) = … bar; [H+] = … M"></div>
+    <label>3. Viết cân bằng tại ranh giới giữa lá Pt (có hấp phụ H₂) và dung dịch</label>
+    <div class="area" data-ph="Em viết cân bằng…"></div>
+    <div class="btns" style="margin-top:8px"><button id="sa" disabled aria-disabled="true" class="alt">Xem đáp án (giáo viên)</button></div>
+    <div id="ans">
+      <b>Quan sát:</b> mở van thì khí H₂ vào ống và hấp phụ trên lá Pt; áp suất tăng thì nhiều phân tử H₂ hơn, nồng độ tăng thì nhiều ion H<sup>+</sup> hơn. Chỉ khi 1 bar và 1 M mới hiện “điện cực hydrogen chuẩn”.<br>
+      <b>1.</b> Một lá Pt hấp phụ bão hòa khí H₂ (áp suất 1 bar), nhúng trong dung dịch acid có [H<sup>+</sup>] = 1 M.<br>
+      <b>2.</b> P(H₂) = 1 bar; [H<sup>+</sup>] = 1 M (thường ở 25 °C).<br>
+      <b>3.</b> 2H<sup>+</sup> + 2e ⇌ H<sub>2</sub>
+    </div>
+  </section>
+  <button id="fsb" class="alt" title="Bật/tắt toàn màn hình">⛶ Toàn màn hình</button>
+  <div class="ft">Bài 15. Thế điện cực và nguồn điện hóa học · Hóa học 12</div>
+
+  <div id="wh" role="dialog" aria-label="Vòng quay chọn nhóm">
+    <canvas id="wc" width="380" height="380"></canvas><div id="res"></div>
+    <div class="btns"><button id="spin" class="or">Quay</button><button id="cl" class="alt">Đóng</button></div>
+  </div>
+</div>
+
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)};
+function fit(){var s=Math.min(innerWidth/1280,innerHeight/720);$('stage').style.transform='translate(-50%,-50%) scale('+s+')'}
+addEventListener('resize',fit);fit();
+
+/* ---- Phiếu học tập ---- */
+function sup(t){return '<sup>'+t.replace(/-/g,'−')+'</sup>'}
+function render0(raw){
+  var s=raw.replace(/<=>|<->|⇋/g,'⇌').replace(/&/g,'&amp;').replace(/</g,'&lt;');
+  return s.replace(/\^([A-Za-z0-9+\-−]+)|_([A-Za-z0-9]+)|([A-Za-zÀ-ỹ\)\]])(\d*[+\-−](?![A-Za-z0-9])|\d+)/g,function(m,a,b,c,d){
+    if(a)return sup(a);if(b)return '<sub>'+b+'</sub>';
+    return c+(/[+\-−]$/.test(d)?sup(d):'<sub>'+d+'</sub>')});
+}
+var lastA=null;
+[].slice.call(document.querySelectorAll('.area')).forEach(function(c){
+  c.contentEditable='true';c.spellcheck=false;c.dataset.raw='';
+  c.addEventListener('focus',function(){lastA=c;c.textContent=c.dataset.raw});
+  c.addEventListener('blur',function(){c.dataset.raw=c.textContent.trim();c.innerHTML=render(c.dataset.raw)});
+  c.addEventListener('paste',function(e){e.preventDefault();document.execCommand('insertText',false,e.clipboardData.getData('text'))});
+});
+$('ar').onmousedown=function(e){e.preventDefault()};
+$('ar').onclick=function(){if(lastA&&document.activeElement===lastA)document.execCommand('insertText',false,'⇌')};
+$('sa').onclick=function(){var a=$('ans');a.classList.toggle('on');this.textContent=a.classList.contains('on')?'Ẩn đáp án':'Xem đáp án (giáo viên)'};
+
+
+function render(raw){
+  var t=String(raw).replace(/<=+>|<-+>|⇋/g,'⇌').replace(/-{1,3}>|=+>/g,'→').replace(/E0(?![0-9])/g,'E\u0001');
+  return render0(t).replace(/\u0001(pin|cathode|anode|catot|anot|ox|kh)/g,'<sup>0</sup><sub>$1</sub>').replace(/\u0001/g,'<sup>0</sup>');
+}
+/* Toàn màn hình (trình duyệt chỉ cho phép sau một cú bấm) */
+function isFS(){return document.fullscreenElement||document.webkitFullscreenElement}
+function enterFS(){var d=document.documentElement,f=d.requestFullscreen||d.webkitRequestFullscreen||d.msRequestFullscreen;try{var r=f&&f.call(d);if(r&&r.catch)r.catch(function(){})}catch(e){}}
+function exitFS(){var f=document.exitFullscreen||document.webkitExitFullscreen;try{f&&f.call(document)}catch(e){}}
+function closeFs(){$('fs').style.display='none'}
+$('fsgo').onclick=function(){enterFS();closeFs()};$('fsno').onclick=closeFs;
+addEventListener('keydown',function(e){if($('fs').style.display!=='none'&&(e.key==='Enter'||e.key===' ')){e.preventDefault();enterFS();closeFs()}});
+$('fsb').onclick=function(){isFS()?exitFS():enterFS()};
+document.addEventListener('fullscreenchange',fit);document.addEventListener('webkitfullscreenchange',fit);
+/* Gõ xong, rê chuột ra khỏi ô (hoặc bấm chỗ khác) thì chỉ số trên/dưới tự hiện */
+var lastKey=0,arBtn=$('ar');document.addEventListener('keydown',function(){lastKey=Date.now()},true);
+[].slice.call(document.querySelectorAll('.area')).forEach(function(el){var tm=null;
+  el.addEventListener('mouseleave',function(){clearTimeout(tm);tm=setTimeout(function f(){if(document.activeElement!==el)return;
+    if((arBtn&&arBtn.matches(':hover'))||Date.now()-lastKey<=500){tm=setTimeout(f,250);return}el.blur()},300)});
+  el.addEventListener('mouseenter',function(){clearTimeout(tm)});
+  el.addEventListener('focus',function(){var r=document.createRange(),sl=getSelection();r.selectNodeContents(el);r.collapse(false);sl.removeAllRanges();sl.addRange(r)})});
+document.addEventListener('pointerdown',function(e){var a=document.activeElement;if(a&&a.isContentEditable&&!a.contains(e.target)&&e.target.id!=='ar')a.blur()},true);
+/* Đáp án hiện giữa màn hình, có nút đóng và phím Esc */
+(function(){var a=$('ans'),b=$('sa');$('stage').appendChild(a);var x=document.createElement('button');x.id='ansx';x.className='alt';x.textContent='✕ Đóng';x.onclick=function(){b.click()};a.appendChild(x);
+document.addEventListener('keydown',function(e){if(e.key==='Escape'&&a.classList.contains('on'))b.click()})})();
+
+/* ---- Thí nghiệm ---- */
+var open=false,P=20,C=5;
+function f1(v){return (v/10).toFixed(1).replace('.',',')}
+function isStd(){return open&&P===10&&C===10}
+function info(){
+  $('vp').textContent=f1(P)+' bar';$('vc').textContent=f1(C)+' M';
+  var b=$('bd');
+  if(isStd()){b.className='ok';b.innerHTML='✔ ĐIỆN CỰC HYDROGEN CHUẨN: P(H<sub>2</sub>) = 1 bar và [H<sup>+</sup>] = 1 M'}
+  else{b.className='';
+    if(!open)b.innerHTML='✘ Chưa dẫn khí H<sub>2</sub> vào lá Pt: hãy mở van khí.';
+    else{var w=[];if(P!==10)w.push('áp suất H<sub>2</sub> chưa bằng 1 bar');if(C!==10)w.push('nồng độ H<sup>+</sup> chưa bằng 1 M');
+      b.innerHTML='✘ Chưa phải điện cực hydrogen chuẩn: '+w.join('; ')+'.'}}
+}
+$('sp').oninput=function(){P=+this.value;info()};
+$('sc').oninput=function(){C=+this.value;info()};
+$('vv').onclick=function(){open=!open;this.textContent=open?'Đóng van':'Mở van';this.className=(open?'alt':'or')+' sm';info()};
+
+var cv=$('bc'),g=cv.getContext('2d');
+function rnd(a,b){return a+Math.random()*(b-a)}
+function box(n,x0,x1,y0,y1){var a=[];for(var i=0;i<n;i++)a.push({x:rnd(x0,x1),y:rnd(y0,y1),vx:rnd(-20,20),vy:rnd(-20,20)});return a}
+function roam(o,dt,x0,x1,y0,y1,sp){
+  o.x+=o.vx*dt*sp;o.y+=o.vy*dt*sp;
+  if(o.x<x0){o.x=x0;o.vx=Math.abs(o.vx)}if(o.x>x1){o.x=x1;o.vx=-Math.abs(o.vx)}
+  if(o.y<y0){o.y=y0;o.vy=Math.abs(o.vy)}if(o.y>y1){o.y=y1;o.vy=-Math.abs(o.vy)}
+  if(Math.random()<dt*2){var a=rnd(0,6.28);o.vx=Math.cos(a)*22;o.vy=Math.sin(a)*22}
+}
+function hion(o,r){g.beginPath();g.arc(o.x,o.y,r,0,7);g.fillStyle='#d6402f';g.fill();g.fillStyle='#fff';g.font='700 '+(r+3)+'px Calibri,Arial,sans-serif';g.textAlign='center';g.fillText('+',o.x,o.y+r*.5+1)}
+function h2(x,y,r){[-1,1].forEach(function(s){g.beginPath();g.arc(x,y+s*r*.9,r,0,7);g.fillStyle='#fff';g.fill();g.strokeStyle='#6b7a8c';g.lineWidth=1.2;g.stroke()})}
+function txt(t,x,y,col,sz,al){g.fillStyle=col;g.font='700 '+sz+'px Calibri,Arial,sans-serif';g.textAlign=al||'left';g.fillText(t,x,y)}
+
+var bub=[],ions=[],zi=[],leave=[],arr=[],fx=[],sites=[true,true,false],ox=0,rd=0,tl=0,MX=395,MY=150,MR=78,SX=372,SY=[110,150,190];
+function frame(t){
+  var dt=Math.min(.05,(t-tl)/1000||0);tl=t;requestAnimationFrame(frame);
+  g.clearRect(0,0,480,290);var i,nb=Math.round(C*1.2*2)/2|0;
+  /* cốc + dung dịch acid */
+  g.fillStyle='rgba(150,205,238,'+(.3+.5*C/20)+')';g.fillRect(22,168,266,100);
+  var nI=Math.max(1,Math.round(C*1.0));while(ions.length<nI)ions.push(box(1,30,280,176,262)[0]);while(ions.length>nI)ions.pop();
+  for(i=0;i<ions.length;i++){roam(ions[i],dt,30,280,176,262,1);hion(ions[i],6)}
+  /* ống thủy tinh + lá Pt */
+  g.fillStyle='rgba(255,255,255,.75)';g.fillRect(144,14,32,224);
+  var ng=open?Math.round(P*.8):0;while(bub.length<ng)bub.push(box(1,150,170,22,190)[0]);while(bub.length>ng)bub.pop();
+  for(i=0;i<bub.length;i++){var b=bub[i];roam(b,dt,150,170,22,190,.8);g.beginPath();g.arc(b.x,b.y,3.5,0,7);g.fillStyle='rgba(107,69,168,.65)';g.fill()}
+  g.strokeStyle='#8a97a8';g.lineWidth=2.5;g.strokeRect(144,14,32,224);
+  g.fillStyle='#4a5560';g.fillRect(148,196,24,42);
+  g.strokeStyle='#12304f';g.lineWidth=5;g.lineJoin='round';g.beginPath();g.moveTo(20,96);g.lineTo(20,270);g.lineTo(290,270);g.lineTo(290,96);g.stroke();
+  if(isStd()){g.strokeStyle='#2e9e5b';g.lineWidth=4;g.strokeRect(12,8,286,262)}
+  /* mũi tên H2 */
+  g.strokeStyle=open?'#c8782a':'#9aa7b6';g.fillStyle=g.strokeStyle;g.lineWidth=3;g.setLineDash(open?[]:[5,4]);
+  g.beginPath();g.moveTo(26,58);g.lineTo(138,58);g.stroke();g.setLineDash([]);g.beginPath();g.moveTo(142,58);g.lineTo(130,52);g.lineTo(130,64);g.fill();
+  txt(open?'H₂ ('+f1(P)+' bar)':'H₂ (van đóng)',24,44,'#12304f',14);
+  txt('Lá Pt',182,222,'#12304f',13);
+  txt('Dung dịch acid [H⁺] = '+f1(C)+' M',155,285,'#5d6f84',13,'center');
+  /* kính lúp */
+  g.strokeStyle='rgba(18,48,79,.5)';g.lineWidth=1.5;g.setLineDash([4,3]);g.beginPath();g.moveTo(172,215);g.lineTo(MX-MR+4,MY+30);g.stroke();g.setLineDash([]);
+  g.save();g.beginPath();g.arc(MX,MY,MR,0,7);g.clip();
+  g.fillStyle='#d9ecf7';g.fillRect(MX-MR,MY-MR,2*MR,2*MR);
+  g.fillStyle='#e4e8ee';g.fillRect(MX-MR,MY-MR,SX-(MX-MR),2*MR);
+  for(var c=0;c<3;c++)for(var r=0;r<7;r++){g.beginPath();g.arc(322+c*22,86+r*21,10,0,7);g.fillStyle='#4a5560';g.fill()}
+  var nz=Math.max(1,Math.min(7,Math.round(C*.6)));while(zi.length<nz)zi.push(box(1,392,462,92,208)[0]);while(zi.length>nz)zi.splice(Math.floor(Math.random()*zi.length),1);
+  for(i=0;i<3;i++)if(open&&sites[i])h2(384,SY[i],5);
+  for(i=0;i<zi.length;i++){roam(zi[i],dt,396,464,92,208,1);hion(zi[i],8)}
+  if(open){
+    if(Math.random()<dt*.9){var k=Math.floor(Math.random()*3);if(sites[k]){sites[k]=false;ox++;
+      leave.push([{x:384,y:SY[k]-6,vx:40,vy:-8,life:1.2},{x:384,y:SY[k]+6,vx:40,vy:8,life:1.2}]);fx.push({x:SX-4,y:SY[k],vx:-35,life:1})}}
+    if(Math.random()<dt*.9&&zi.length>=2){var em=[];for(i=0;i<3;i++)if(!sites[i])em.push(i);
+      if(em.length){var q=em[Math.floor(Math.random()*em.length)];arr.push({row:q,a:zi.splice(0,1)[0],b:zi.splice(0,1)[0]})}}
+  }else{sites=[false,false,false]}
+  for(i=leave.length-1;i>=0;i--){var L=leave[i];L.forEach(function(o){o.x+=o.vx*dt;o.y+=o.vy*dt;o.life-=dt;hion(o,8)});
+    if(L[0].life<=0){leave.splice(i,1);L.forEach(function(o){zi.push({x:o.x,y:o.y,vx:rnd(-20,20),vy:rnd(-20,20)})})}}
+  for(i=arr.length-1;i>=0;i--){var A=arr[i],d1=mv(A.a,386,SY[A.row]-6,dt),d2=mv(A.b,386,SY[A.row]+6,dt);hion(A.a,8);hion(A.b,8);
+    if(d1<5&&d2<5){arr.splice(i,1);sites[A.row]=true;rd++;fx.push({x:SX-4,y:SY[A.row],vx:35,life:1})}}
+  for(i=fx.length-1;i>=0;i--){var F=fx[i];F.x+=F.vx*dt;F.life-=dt;g.globalAlpha=Math.max(0,F.life);txt('2e⁻',F.x-6,F.y+4,'#c8782a',12);g.globalAlpha=1;if(F.life<=0)fx.splice(i,1)}
+  g.restore();
+  g.strokeStyle='#12304f';g.lineWidth=3.5;g.beginPath();g.arc(MX,MY,MR,0,7);g.stroke();
+  txt('Phóng to ranh giới',MX,MY-MR-8,'#12304f',13,'center');
+  txt('Pt',MX-MR+14,MY+MR-14,'#fff',13);
+  txt('2H⁺ + 2e ⇌ H₂',MX,MY+MR+20,'#12304f',15,'center');
+  txt(open?'Khử: '+rd+' · Oxi hóa: '+ox:'Chưa có H₂ hấp phụ',MX,MY+MR+38,'#5d6f84',12,'center');
+}
+function mv(o,tx,ty,dt){var dx=tx-o.x,dy=ty-o.y,d=Math.hypot(dx,dy)||1;if(d>4){o.x+=dx/d*70*dt;o.y+=dy/d*70*dt}return d}
+info();requestAnimationFrame(frame);
+
+/* ---- Đồng hồ 120 giây ---- */
+var TT=120,run=false,iv=null;
+function show(){var m=Math.floor(TT/60),s=TT%60;$('clock').textContent=(m<10?'0':'')+m+':'+(s<10?'0':'')+s}
+function beep(){try{var a=new (window.AudioContext||window.webkitAudioContext)(),n=0;
+  (function b(){var o=a.createOscillator(),gn=a.createGain();o.frequency.value=880;o.connect(gn);gn.connect(a.destination);gn.gain.value=.2;o.start();o.stop(a.currentTime+.25);if(++n<3)setTimeout(b,450)})()}catch(e){}}
+$('go').onclick=function(){
+  if(TT<=0){TT=120;$('clock').className=''}
+  if(run){clearInterval(iv);run=false;this.textContent='Tiếp tục';return}
+  run=true;this.textContent='Tạm dừng';
+  iv=setInterval(function(){TT--;show();if(TT<=0){clearInterval(iv);run=false;$('go').textContent='Bắt đầu 120 giây';$('clock').className='end';beep()}},1000)};
+$('rs').onclick=function(){clearInterval(iv);run=false;TT=120;show();$('clock').className='';$('go').textContent='Bắt đầu 120 giây'};
+show();
+
+/* ---- Vòng quay 8 nhóm ---- */
+var wc=$('wc'),cx=wc.getContext('2d'),N=8,ang=0,spinning=false;
+var cols=['#12304f','#c8782a','#2f6f9f','#a2402a','#3d7a5a','#7a5a9f','#b8923a','#4a5f78'];
+function draw(){
+  cx.clearRect(0,0,380,380);var R=170,seg=2*Math.PI/N;
+  for(var i=0;i<N;i++){var a0=ang+i*seg-Math.PI/2;
+    cx.beginPath();cx.moveTo(190,200);cx.arc(190,200,R,a0,a0+seg);cx.closePath();cx.fillStyle=cols[i];cx.fill();cx.strokeStyle='#fff';cx.lineWidth=3;cx.stroke();
+    cx.save();cx.translate(190,200);cx.rotate(a0+seg/2);cx.fillStyle='#fff';cx.font='700 22px Calibri,Arial,sans-serif';cx.textAlign='right';cx.fillText('Nhóm '+(i+1),R-16,8);cx.restore()}
+  cx.beginPath();cx.arc(190,200,18,0,7);cx.fillStyle='#fff';cx.fill();
+  cx.beginPath();cx.moveTo(190,22);cx.lineTo(176,0);cx.lineTo(204,0);cx.closePath();cx.fillStyle='#fff';cx.fill();
+}
+draw();
+$('wb').onclick=function(){$('wh').classList.add('on');$('res').textContent=''};
+$('cl').onclick=function(){if(!spinning)$('wh').classList.remove('on')};
+$('spin').onclick=function(){
+  if(spinning)return;spinning=true;$('res').textContent='';
+  var total=(6+Math.random()*3)*2*Math.PI,start=ang,t0=performance.now(),D=4500;
+  (function f(t){var k=Math.min(1,(t-t0)/D),e=1-Math.pow(1-k,3);ang=start+total*e;draw();
+    if(k<1)requestAnimationFrame(f);
+    else{spinning=false;var seg=2*Math.PI/N,m=((-ang)%(2*Math.PI)+2*Math.PI)%(2*Math.PI);
+      $('res').textContent='Nhóm '+(Math.floor(m/seg)%N+1)+' phát biểu!'}})(t0);
+};
+})();
+</script>
+<script>document.getElementById("sa").onclick=null;</script>
+</body>
+</html>
